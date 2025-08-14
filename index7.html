@@ -1,0 +1,3885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Tracker</title>
+    <style>
+        /* All existing styles remain unchanged */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .tabs {
+            display: flex;
+            flex-direction: row;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+        }
+        .tab-button.active {
+            border-bottom: 2px solid #4CAF50;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .add-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .add-form input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            min-width: 200px;
+        }
+        .add-form button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        /* Tag selection styles */
+        .tag-selection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+            width: 100%;
+        }
+        .tag-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background-color: #f1f1f1;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .tag-option:hover {
+            background-color: #e1e1e1;
+        }
+        .tag-option.selected {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .tag-option input {
+            display: none;
+        }
+        /* Filter section */
+        .filter-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .filter-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .filter-tag {
+            padding: 6px 12px;
+            background-color: #e1e1e1;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .filter-tag.active {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .filter-tag:hover {
+            background-color: #d1d1d1;
+        }
+        .filter-tag.active:hover {
+            background-color: #3d8b40;
+        }
+        /* Company filter section */
+        .company-filter {
+            margin-top: 15px;
+        }
+        .company-filter-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .company-filter-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .company-filter-option {
+            padding: 6px 12px;
+            background-color: #e1e1e1;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .company-filter-option.active {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .company-filter-option:hover {
+            background-color: #d1d1d1;
+        }
+        .company-filter-option.active:hover {
+            background-color: #138496;
+        }
+        /* Updated Spreadsheet Header */
+        .spreadsheet-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 12px 20px;
+            background-color: #f1f1f1;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #343a40;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .index-header {
+            grid-template-columns: 1fr 1fr 2fr auto auto;
+        }
+        .encore-header {
+            grid-template-columns: 1fr 1fr 2fr 1.5fr auto;
+        }
+        .masquer-header {
+            grid-template-columns: 1fr 1fr 2fr auto;
+        }
+        .header-cell {
+            text-align: center;
+        }
+        /* Updated Spreadsheet Row Component */
+        .product-list, .company-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .product-item, .company-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr auto;
+            align-items: center;
+            width: 100%;
+            padding: 16px 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+        .index-item {
+            grid-template-columns: 1fr 1fr 2fr auto auto;
+        }
+        .encore-item {
+            grid-template-columns: 1fr 1fr 2fr 1.5fr auto;
+        }
+        .masquer-item {
+            grid-template-columns: 1fr 1fr 2fr auto;
+        }
+        .product-item:hover, .company-item:hover {
+            background-color: #f8f9fa;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+        .cell {
+            text-align: center;
+            padding: 0 10px;
+            font-size: 16px;
+            color: #495057;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        /* Company cell for Encore tab */
+        .company-cell {
+            background-color: #e7f5ff;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-weight: 500;
+            color: #0c5460;
+            border-left: 3px solid #17a2b8;
+        }
+        /* Product tags */
+        .product-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .product-tag {
+            padding: 3px 8px;
+            background-color: #e9ecef;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #495057;
+        }
+        /* Action buttons container */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        /* Request Button */
+        .move-button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.2);
+        }
+        .move-button:hover {
+            background-color: #218838;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+            transform: translateY(-1px);
+        }
+        .move-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(40, 167, 69, 0.2);
+        }
+        /* Return Button */
+        .return-button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+        }
+        .return-button:hover {
+            background-color: #c82333;
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+            transform: translateY(-1px);
+        }
+        .return-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(220, 53, 69, 0.2);
+        }
+        /* Edit Button */
+        .edit-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+        }
+        .edit-button:hover {
+            background-color: #0069d9;
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+            transform: translateY(-1px);
+        }
+        .edit-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0, 123, 255, 0.2);
+        }
+        /* Select Button */
+        .select-button {
+            background-color: #17a2b8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(23, 162, 184, 0.2);
+        }
+        .select-button:hover {
+            background-color: #138496;
+            box-shadow: 0 4px 8px rgba(23, 162, 184, 0.3);
+            transform: translateY(-1px);
+        }
+        .select-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(23, 162, 184, 0.2);
+        }
+        /* Info Button */
+        .info-button {
+            background-color: #6f42c1;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(111, 66, 193, 0.2);
+        }
+        .info-button:hover {
+            background-color: #5a32a3;
+            box-shadow: 0 4px 8px rgba(111, 66, 193, 0.3);
+            transform: translateY(-1px);
+        }
+        .info-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(111, 66, 193, 0.2);
+        }
+        .info-button.selected {
+            background-color: #ff9800;
+        }
+        /* Delete Button */
+        .delete-button {
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.2);
+        }
+        .delete-button:hover {
+            background-color: #c82333;
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+            transform: translateY(-1px);
+        }
+        .delete-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(220, 53, 69, 0.2);
+        }
+        /* Clear All Button */
+        .clear-all-button {
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(233, 30, 99, 0.2);
+        }
+        .clear-all-button:hover {
+            background-color: #c2185b;
+            box-shadow: 0 4px 8px rgba(233, 30, 99, 0.3);
+            transform: translateY(-1px);
+        }
+        .clear-all-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(233, 30, 99, 0.2);
+        }
+        /* Extract Tags Button */
+        .extract-tags-button {
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(255, 152, 0, 0.2);
+        }
+        .extract-tags-button:hover {
+            background-color: #e68900;
+            box-shadow: 0 4px 8px rgba(255, 152, 0, 0.3);
+            transform: translateY(-1px);
+        }
+        .extract-tags-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(255, 152, 0, 0.2);
+        }
+        /* Masquer Button */
+        .masquer-button {
+            background-color: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(255, 87, 34, 0.2);
+        }
+        .masquer-button:hover {
+            background-color: #e64a19;
+            box-shadow: 0 4px 8px rgba(255, 87, 34, 0.3);
+            transform: translateY(-1px);
+        }
+        .masquer-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(255, 87, 34, 0.2);
+        }
+        /* Selected company indicator */
+        .selected-company {
+            background-color: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+        }
+        .selected-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background-color: #17a2b8;
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow: auto;
+        }
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 800px;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close:hover {
+            color: #000;
+        }
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group label {
+            font-weight: 500;
+            color: #333;
+        }
+        .form-group input, .form-group textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-cancel {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-cancel:hover {
+            background-color: #5a6268;
+        }
+        .btn-save {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-save:hover {
+            background-color: #3d8b40;
+        }
+        .btn-delete {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-delete:hover {
+            background-color: #c82333;
+        }
+        /* Current company display */
+        .current-company {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #17a2b8;
+        }
+        .current-company-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        .current-company-name {
+            font-size: 18px;
+            color: #17a2b8;
+        }
+        /* Bulk Import Styles */
+        .bulk-import-container {
+            padding: 20px;
+        }
+        .bulk-import-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        .bulk-import-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .preview-container {
+            margin-top: 20px;
+        }
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .preview-table th, .preview-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .preview-table th {
+            background-color: #f1f1f1;
+            font-weight: 600;
+        }
+        .preview-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        .duplicate-row {
+            background-color: #ffebee !important;
+        }
+        .duplicate-indicator {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .remove-button {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .remove-button:hover {
+            background-color: #d32f2f;
+        }
+        .import-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .import-button:hover {
+            background-color: #3d8b40;
+        }
+        .import-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .bulk-import-info {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2196F3;
+        }
+        .bulk-import-info h3 {
+            margin-top: 0;
+            color: #0d47a1;
+        }
+        .bulk-import-info p {
+            margin-bottom: 0;
+        }
+        
+        /* Referto tab specific styles */
+        .referto-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 12px 20px;
+            background-color: #f1f1f1;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #343a40;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .referto-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr auto;
+            align-items: center;
+            width: 100%;
+            padding: 16px 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e9ecef;
+            transition: all 0.2s ease;
+        }
+        .referto-item:hover {
+            background-color: #f8f9fa;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            transform: translateY(-1px);
+        }
+        .referto-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .referto-import-container {
+            padding: 20px;
+        }
+        .referto-import-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            resize: vertical;
+        }
+        .referto-import-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .referto-preview-container {
+            margin-top: 20px;
+        }
+        .referto-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .referto-preview-table th, .referto-preview-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .referto-preview-table th {
+            background-color: #f1f1f1;
+            font-weight: 600;
+        }
+        .referto-preview-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        .referto-duplicate-row {
+            background-color: #ffebee !important;
+        }
+        .referto-duplicate-indicator {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .referto-remove-button {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .referto-remove-button:hover {
+            background-color: #d32f2f;
+        }
+        .referto-import-button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .referto-import-button:hover {
+            background-color: #3d8b40;
+        }
+        .referto-import-button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .referto-import-info {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2196F3;
+        }
+        .referto-import-info h3 {
+            margin-top: 0;
+            color: #0d47a1;
+        }
+        .referto-import-info p {
+            margin-bottom: 0;
+        }
+        /* Info Modal Styles */
+        .info-modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .info-modal-table th, .info-modal-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .info-modal-table th {
+            background-color: #f1f1f1;
+            font-weight: 600;
+        }
+        .info-modal-table tr {
+            cursor: pointer;
+        }
+        .info-modal-table tr:hover {
+            background-color: #f9f9fa;
+        }
+        .info-modal-empty {
+            text-align: center;
+            padding: 20px;
+            color: #6c757d;
+            font-style: italic;
+        }
+        .search-term {
+            font-weight: bold;
+            color: #6f42c1;
+        }
+        .info-modal-instructions {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #6f42c1;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        /* Database Tab Styles */
+        .database-container {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        .database-section {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .database-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .database-section p {
+            margin-bottom: 20px;
+            color: #666;
+        }
+        .database-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .export-button, .import-button, .file-input-label {
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        .export-button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+        .export-button:hover {
+            background-color: #0069d9;
+        }
+        .file-input-label {
+            background-color: #28a745;
+            color: white;
+            border: none;
+        }
+        .file-input-label:hover {
+            background-color: #218838;
+        }
+        #database-file-input {
+            display: none;
+        }
+        .database-info {
+            background-color: #e7f3fe;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+        .database-info h4 {
+            margin-top: 0;
+            color: #0d47a1;
+        }
+        .database-info ul {
+            text-align: left;
+            padding-left: 20px;
+        }
+        .database-info li {
+            margin-bottom: 8px;
+        }
+        
+        /* Confirmation Modal Styles */
+        .confirm-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow: auto;
+        }
+        .confirm-modal-content {
+            background-color: #fff;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .confirm-modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .confirm-modal-message {
+            margin-bottom: 20px;
+            color: #666;
+        }
+        .confirm-modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        /* Dropdown styles */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-toggle {
+            background-color: #f1f1f1;
+            color: #333;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 200px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 4px;
+        }
+        .dropdown-content .tab-button {
+            width: 100%;
+            text-align: left;
+            border: none;
+            background: none;
+            padding: 12px 16px;
+            cursor: pointer;
+            border-radius: 0;
+        }
+        .dropdown-content .tab-button:hover {
+            background-color: #f1f1f1;
+        }
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .referto-header, .referto-item {
+                grid-template-columns: 1fr 1fr 1fr 1fr 1fr auto;
+            }
+            .referto-header .header-cell:nth-child(5),
+            .referto-item .cell:nth-child(5) {
+                display: none;
+            }
+        }
+        @media (max-width: 992px) {
+            .referto-header, .referto-item {
+                grid-template-columns: 1fr 1fr 1fr 1fr auto;
+            }
+            .referto-header .header-cell:nth-child(4),
+            .referto-item .cell:nth-child(4) {
+                display: none;
+            }
+        }
+        @media (max-width: 768px) {
+            .spreadsheet-header {
+                display: none; /* Hide header on mobile */
+            }
+            .product-item, .company-item {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 14px 16px;
+            }
+            .index-item {
+                grid-template-columns: 1fr;
+            }
+            .encore-item {
+                grid-template-columns: 1fr;
+            }
+            .masquer-item {
+                grid-template-columns: 1fr;
+            }
+            .cell {
+                text-align: left;
+                padding: 0;
+            }
+            .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            .move-button, .return-button, .edit-button, .select-button, .info-button, .clear-all-button, .delete-button, .extract-tags-button, .masquer-button {
+                width: 100%;
+            }
+            .modal-content {
+                margin: 15% auto;
+                width: 95%;
+            }
+            
+            .referto-header {
+                display: none; /* Hide header on mobile */
+            }
+            
+            .referto-item {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 14px 16px;
+            }
+            
+            .referto-item .cell {
+                text-align: left;
+                padding: 0;
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+            }
+            
+            .referto-item .cell::before {
+                content: attr(data-label);
+                font-weight: bold;
+                color: #555;
+            }
+            
+            .referto-item .action-buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .referto-item .return-button {
+                width: 100%;
+            }
+            
+            .referto-preview-table {
+                font-size: 14px;
+            }
+            
+            .referto-preview-table th, .referto-preview-table td {
+                padding: 8px 5px;
+            }
+            
+            .referto-preview-table th:nth-child(n+4),
+            .referto-preview-table td:nth-child(n+4) {
+                display: none; /* Hide less important columns on mobile */
+            }
+            
+            .info-modal-table {
+                font-size: 14px;
+            }
+            
+            .info-modal-table th, .info-modal-table td {
+                padding: 8px 5px;
+            }
+            
+            .info-modal-table th:nth-child(n+4),
+            .info-modal-table td:nth-child(n+4) {
+                display: none; /* Hide less important columns on mobile */
+            }
+            
+            .database-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .export-button, .file-input-label {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .dropdown-content {
+                position: static;
+                box-shadow: none;
+                width: 100%;
+                margin-top: 5px;
+            }
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+        .notification.error {
+            background-color: #f44336;
+        }
+        
+        /* Masquer Tab Styles */
+        .masquer-actions {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .return-all-button {
+            background-color: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(255, 87, 34, 0.2);
+        }
+        .return-all-button:hover {
+            background-color: #e64a19;
+            box-shadow: 0 4px 8px rgba(255, 87, 34, 0.3);
+            transform: translateY(-1px);
+        }
+        .return-all-button:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(255, 87, 34, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Inventory Tracker</h1>
+        
+        <div class="tabs">
+            <button class="tab-button active" data-tab="index">INDEX</button>
+            <button class="tab-button" data-tab="encore">ENCOUR</button>
+            <div class="dropdown">
+                <button class="dropdown-toggle">DATA MANAGEMENT</button>
+                <div class="dropdown-content">
+                    <button class="tab-button" data-tab="bulk-import">Bulk Import</button>
+                    <button class="tab-button" data-tab="referto">Referto</button>
+                    <button class="tab-button" data-tab="database">Database</button>
+                </div>
+            </div>
+            <div class="dropdown">
+                <button class="dropdown-toggle">ADDITIONAL</button>
+                <div class="dropdown-content">
+                    <button class="tab-button" data-tab="companies">Companies</button>
+                    <button class="tab-button" data-tab="history">History (Completed)</button>
+                    <button class="tab-button" data-tab="masquer">Article Masquer</button>
+                    <button class="tab-button" data-tab="mouvement">Movement</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content active" id="index">
+            <h2>Planned Products</h2>
+            <div class="add-form">
+                <input type="text" id="store-code" placeholder="Store Code (e.g., MAG001)">
+                <input type="text" id="supplier-ref" placeholder="Supplier Reference (e.g., FRN-0459-X)">
+                <input type="text" id="note" placeholder="Note (e.g., urgent delivery)">
+                <button id="add-product">Add Product</button>
+                <button id="clear-all-products" class="clear-all-button">Clear All</button>
+                <button id="extract-tags" class="extract-tags-button">Extract Tags from Codes</button>
+                
+                <div class="tag-selection" id="tag-selection">
+                    <!-- Tags will be dynamically generated here -->
+                </div>
+            </div>
+            
+            <div class="filter-section">
+                <div class="filter-title">Filter by tags:</div>
+                <div class="filter-tags" id="filter-tags">
+                    <!-- Filter tags will be dynamically generated here -->
+                </div>
+            </div>
+            
+            <div class="spreadsheet-header index-header">
+                <div class="header-cell">Store Code</div>
+                <div class="header-cell">Supplier Reference</div>
+                <div class="header-cell">Note</div>
+                <div class="header-cell">Info</div>
+                <div class="header-cell">Action</div>
+            </div>
+            <div class="product-list" id="planned-list"></div>
+        </div>
+        
+        <div class="tab-content" id="encore">
+            <h2>Requested Products</h2>
+            
+            <div class="filter-section">
+                <div class="filter-title">Filter by tags:</div>
+                <div class="filter-tags" id="filter-tags-encore">
+                    <!-- Filter tags will be dynamically generated here -->
+                </div>
+                
+                <div class="company-filter">
+                    <div class="company-filter-title">Filter by company:</div>
+                    <div class="company-filter-options" id="company-filter-encore">
+                        <div class="company-filter-option active" data-company="all">All Companies</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="spreadsheet-header encore-header">
+                <div class="header-cell">Store Code</div>
+                <div class="header-cell">Supplier Reference</div>
+                <div class="header-cell">Note</div>
+                <div class="header-cell">Sent To Company</div>
+                <div class="header-cell">Action</div>
+            </div>
+            <div class="product-list" id="requested-list"></div>
+        </div>
+        
+        <div class="tab-content" id="mouvement">
+            <h2>Products in Movement</h2>
+            <div class="filter-section">
+                <div class="filter-title">Filter by tags:</div>
+                <div class="filter-tags" id="filter-tags-mouvement">
+                    <!-- Filter tags will be dynamically generated here -->
+                </div>
+                
+                <div class="company-filter">
+                    <div class="company-filter-title">Filter by company:</div>
+                    <div class="company-filter-options" id="company-filter-mouvement">
+                        <div class="company-filter-option active" data-company="all">All Companies</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="spreadsheet-header encore-header">
+                <div class="header-cell">Store Code</div>
+                <div class="header-cell">Supplier Reference</div>
+                <div class="header-cell">Note</div>
+                <div class="header-cell">Sent To Company</div>
+                <div class="header-cell">Action</div>
+            </div>
+            <div class="product-list" id="processing-list"></div>
+        </div>
+        
+        <div class="tab-content" id="companies">
+            <h2>Companies</h2>
+            
+            <div class="current-company">
+                <div class="current-company-title">Currently Selected Company:</div>
+                <div class="current-company-name" id="current-company-name">None</div>
+            </div>
+            
+            <div class="add-form">
+                <input type="text" id="company-name" placeholder="Company Name">
+                <input type="text" id="company-contact" placeholder="Contact Person">
+                <input type="text" id="company-phone" placeholder="Phone Number">
+                <button id="add-company">Add Company</button>
+            </div>
+            
+            <div class="spreadsheet-header">
+                <div class="header-cell">Company Name</div>
+                <div class="header-cell">Contact Person</div>
+                <div class="header-cell">Phone Number</div>
+                <div class="header-cell">Action</div>
+            </div>
+            <div class="company-list" id="companies-list"></div>
+        </div>
+        
+        <div class="tab-content" id="history">
+            <h2>Completed Products</h2>
+            <div class="filter-section">
+                <div class="filter-title">Filter by tags:</div>
+                <div class="filter-tags" id="filter-tags-history">
+                    <!-- Filter tags will be dynamically generated here -->
+                </div>
+                
+                <div class="company-filter">
+                    <div class="company-filter-title">Filter by company:</div>
+                    <div class="company-filter-options" id="company-filter-history">
+                        <div class="company-filter-option active" data-company="all">All Companies</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="spreadsheet-header encore-header">
+                <div class="header-cell">Store Code</div>
+                <div class="header-cell">Supplier Reference</div>
+                <div class="header-cell">Note</div>
+                <div class="header-cell">Sent To Company</div>
+                <div class="header-cell">Status</div>
+            </div>
+            <div class="product-list" id="completed-list"></div>
+        </div>
+        
+        <!-- Bulk Import Tab -->
+        <div class="tab-content" id="bulk-import">
+            <h2>Bulk Import Products</h2>
+            
+            <div class="bulk-import-info">
+                <h3>How to use:</h3>
+                <p>1. Copy data from Excel (Ctrl+C)</p>
+                <p>2. Paste into the text area below (Ctrl+V)</p>
+                <p>3. Click "Preview" to check for duplicates</p>
+                <p>4. Remove any duplicates you don't want to import</p>
+                <p>5. Click "Import" to add the products to the Index</p>
+            </div>
+            
+            <div class="bulk-import-container">
+                <textarea id="bulk-import-data" class="bulk-import-textarea" placeholder="Paste your Excel data here..."></textarea>
+                
+                <div class="bulk-import-actions">
+                    <button id="preview-button" class="import-button">Preview</button>
+                    <button id="import-button" class="import-button" disabled>Import</button>
+                </div>
+                
+                <div class="preview-container" id="preview-container" style="display: none;">
+                    <h3>Preview Import Data</h3>
+                    <div id="duplicate-info"></div>
+                    <table class="preview-table">
+                        <thead>
+                            <tr>
+                                <th>Store Code</th>
+                                <th>Supplier Reference</th>
+                                <th>Note</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preview-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Referto Tab -->
+        <div class="tab-content" id="referto">
+            <h2>Referto</h2>
+            
+            <div class="referto-import-info">
+                <h3>How to use:</h3>
+                <p>1. Copy data from Excel (Ctrl+C)</p>
+                <p>2. Paste into the text area below (Ctrl+V)</p>
+                <p>3. Click "Preview" to check for duplicates</p>
+                <p>4. Remove any duplicates you don't want to import</p>
+                <p>5. Click "Import" to add the data to Referto</p>
+                <p><strong>Format:</strong> code store, societe, ref fournisseur, prix, fournisseur, date</p>
+            </div>
+            
+            <div class="referto-import-container">
+                <textarea id="referto-import-data" class="referto-import-textarea" placeholder="Paste your Excel data here..."></textarea>
+                
+                <div class="referto-import-actions">
+                    <button id="referto-preview-button" class="referto-import-button">Preview</button>
+                    <button id="referto-import-button" class="referto-import-button" disabled>Import</button>
+                </div>
+                
+                <div class="referto-preview-container" id="referto-preview-container" style="display: none;">
+                    <h3>Preview Import Data</h3>
+                    <div id="referto-duplicate-info"></div>
+                    <table class="referto-preview-table">
+                        <thead>
+                            <tr>
+                                <th>Code Store</th>
+                                <th>Societe</th>
+                                <th>Ref Fournisseur</th>
+                                <th>Prix</th>
+                                <th>Fournisseur</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="referto-preview-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="referto-header">
+                <div class="header-cell">Code Store</div>
+                <div class="header-cell">Societe</div>
+                <div class="header-cell">Ref Fournisseur</div>
+                <div class="header-cell">Prix</div>
+                <div class="header-cell">Fournisseur</div>
+                <div class="header-cell">Date</div>
+                <div class="header-cell">Action</div>
+            </div>
+            <div class="referto-list" id="referto-list"></div>
+        </div>
+        
+        <!-- Article Masquer Tab -->
+        <div class="tab-content" id="masquer">
+            <h2>Article Masquer</h2>
+            
+            <div class="masquer-actions">
+                <button id="return-all-masquer" class="return-all-button">Return All to Index</button>
+            </div>
+            
+            <div class="filter-section">
+                <div class="filter-title">Filter by tags:</div>
+                <div class="filter-tags" id="filter-tags-masquer">
+                    <!-- Filter tags will be dynamically generated here -->
+                </div>
+            </div>
+            
+            <div class="spreadsheet-header masquer-header">
+                <div class="header-cell">Store Code</div>
+                <div class="header-cell">Supplier Reference</div>
+                <div class="header-cell">Note</div>
+                <div class="header-cell">Action</div>
+            </div>
+            <div class="product-list" id="masquer-list"></div>
+        </div>
+        
+        <!-- Database Tab -->
+        <div class="tab-content" id="database">
+            <h2>Database Management</h2>
+            
+            <div class="database-container">
+                <div class="database-section">
+                    <h3>Export Database</h3>
+                    <p>Export all your data (products, companies, and referto information) to a single file that you can save and transfer to another computer.</p>
+                    <div class="database-actions">
+                        <button id="export-database" class="export-button">Export Database</button>
+                    </div>
+                </div>
+                
+                <div class="database-section">
+                    <h3>Import Database</h3>
+                    <p>Import a previously exported database file. This will replace all current data in the application.</p>
+                    <div class="database-actions">
+                        <label for="database-file-input" class="file-input-label">Import Database</label>
+                        <input type="file" id="database-file-input" accept=".json">
+                    </div>
+                </div>
+                
+                <div class="database-info">
+                    <h4>Important Notes:</h4>
+                    <ul>
+                        <li>The exported file contains all your data in JSON format</li>
+                        <li>When importing, all existing data will be replaced with the data from the file</li>
+                        <li>Make sure to export your data regularly as a backup</li>
+                        <li>Files are compatible between different computers and browsers</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Product Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Product</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="edit-form" class="modal-form">
+                <div class="form-group">
+                    <label for="edit-store-code">Store Code</label>
+                    <input type="text" id="edit-store-code" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-supplier-ref">Supplier Reference</label>
+                    <input type="text" id="edit-supplier-ref" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-note">Note</label>
+                    <textarea id="edit-note"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tags</label>
+                    <div class="tag-selection" id="edit-tag-selection">
+                        <!-- Tags will be dynamically generated here -->
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Info Modal -->
+    <div id="info-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Referto Information</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div>
+                <div class="info-modal-instructions">
+                    <strong>Instructions:</strong> Click on any row below to use its "Ref Fournisseur" for the selected product.
+                </div>
+                <p>Showing products with store code: <span id="search-term-display" class="search-term"></span></p>
+                <div id="info-modal-content">
+                    <div class="info-modal-empty">Loading data...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="confirm-modal">
+        <div class="confirm-modal-content">
+            <h2 class="confirm-modal-title">Confirm Action</h2>
+            <p class="confirm-modal-message" id="confirm-message">Are you sure you want to proceed?</p>
+            <div class="confirm-modal-actions">
+                <button id="confirm-cancel" class="btn-cancel">Cancel</button>
+                <button id="confirm-ok" class="btn-delete">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+    <script>
+        // IndexedDB setup
+        const dbName = 'InventoryTrackerDB';
+        const dbVersion = 5; // Increased version to update schema
+        let db;
+        
+        // Global variable to store the product ID that was clicked for info
+        let selectedProductIdForInfo = null;
+        
+        // Initialize IndexedDB
+        function initDB() {
+            const request = indexedDB.open(dbName, dbVersion);
+            
+            request.onerror = (event) => {
+                showNotification('Database error: ' + event.target.error, true);
+            };
+            
+            request.onsuccess = (event) => {
+                db = event.target.result;
+                console.log('Database opened successfully');
+                loadProductsFromDB();
+                loadCompaniesFromDB();
+                loadSelectedCompany();
+                loadRefertoFromDB();
+            };
+            
+            request.onupgradeneeded = (event) => {
+                db = event.target.result;
+                
+                // Create an object store for products if it doesn't exist
+                if (!db.objectStoreNames.contains('products')) {
+                    const objectStore = db.createObjectStore('products', { keyPath: 'id', autoIncrement: true });
+                    
+                    // Create indexes for searching
+                    objectStore.createIndex('storeCode', 'storeCode', { unique: false });
+                    objectStore.createIndex('supplierReference', 'supplierReference', { unique: false });
+                    objectStore.createIndex('status', 'status', { unique: false });
+                    objectStore.createIndex('tags', 'tags', { unique: false, multiEntry: true });
+                    objectStore.createIndex('sentToCompanyId', 'sentToCompanyId', { unique: false });
+                } else {
+                    // If the store exists but we need to add indexes
+                    const objectStore = event.target.transaction.objectStore('products');
+                    if (!objectStore.indexNames.contains('tags')) {
+                        objectStore.createIndex('tags', 'tags', { unique: false, multiEntry: true });
+                    }
+                    if (!objectStore.indexNames.contains('sentToCompanyId')) {
+                        objectStore.createIndex('sentToCompanyId', 'sentToCompanyId', { unique: false });
+                    }
+                }
+                
+                // Create an object store for companies if it doesn't exist
+                if (!db.objectStoreNames.contains('companies')) {
+                    const companiesStore = db.createObjectStore('companies', { keyPath: 'id', autoIncrement: true });
+                    companiesStore.createIndex('name', 'name', { unique: false });
+                }
+                
+                // Create an object store for company products if it doesn't exist
+                if (!db.objectStoreNames.contains('companyProducts')) {
+                    const companyProductsStore = db.createObjectStore('companyProducts', { keyPath: 'id', autoIncrement: true });
+                    companyProductsStore.createIndex('companyId', 'companyId', { unique: false });
+                    companyProductsStore.createIndex('productId', 'productId', { unique: false });
+                }
+                
+                // Create an object store for referto data
+                if (!db.objectStoreNames.contains('referto')) {
+                    const refertoStore = db.createObjectStore('referto', { keyPath: 'id', autoIncrement: true });
+                    refertoStore.createIndex('codeStore', 'codeStore', { unique: false });
+                    refertoStore.createIndex('societe', 'societe', { unique: false });
+                    refertoStore.createIndex('refFournisseur', 'refFournisseur', { unique: false });
+                    refertoStore.createIndex('fournisseur', 'fournisseur', { unique: false });
+                }
+            };
+        }
+        
+        // Load referto data from IndexedDB
+        function loadRefertoFromDB() {
+            const transaction = db.transaction(['referto'], 'readonly');
+            const objectStore = transaction.objectStore('referto');
+            const request = objectStore.getAll();
+            
+            request.onsuccess = (event) => {
+                refertoData = event.target.result || [];
+                renderRefertoList();
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error loading referto data: ' + event.target.error, true);
+            };
+        }
+        
+        // Add referto data to IndexedDB
+        function addRefertoToDB(refertoItem) {
+            const transaction = db.transaction(['referto'], 'readwrite');
+            const objectStore = transaction.objectStore('referto');
+            const request = objectStore.add(refertoItem);
+            
+            request.onsuccess = (event) => {
+                refertoItem.id = event.target.result; // Get the auto-generated ID
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error adding referto data: ' + event.target.error, true);
+            };
+        }
+        
+        // Function to render referto list
+        function renderRefertoList() {
+            const refertoList = document.getElementById('referto-list');
+            refertoList.innerHTML = '';
+            
+            refertoData.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'referto-item';
+                
+                // Create cells for each field with data-label for mobile
+                const codeStoreCell = document.createElement('div');
+                codeStoreCell.className = 'cell';
+                codeStoreCell.textContent = item.codeStore;
+                codeStoreCell.setAttribute('data-label', 'Code Store:');
+                
+                const societeCell = document.createElement('div');
+                societeCell.className = 'cell';
+                societeCell.textContent = item.societe;
+                societeCell.setAttribute('data-label', 'Societe:');
+                
+                const refFournisseurCell = document.createElement('div');
+                refFournisseurCell.className = 'cell';
+                refFournisseurCell.textContent = item.refFournisseur;
+                refFournisseurCell.setAttribute('data-label', 'Ref Fournisseur:');
+                
+                const prixCell = document.createElement('div');
+                prixCell.className = 'cell';
+                prixCell.textContent = item.prix;
+                prixCell.setAttribute('data-label', 'Prix:');
+                
+                const fournisseurCell = document.createElement('div');
+                fournisseurCell.className = 'cell';
+                fournisseurCell.textContent = item.fournisseur;
+                fournisseurCell.setAttribute('data-label', 'Fournisseur:');
+                
+                const dateCell = document.createElement('div');
+                dateCell.className = 'cell';
+                dateCell.textContent = item.date;
+                dateCell.setAttribute('data-label', 'Date:');
+                
+                itemDiv.appendChild(codeStoreCell);
+                itemDiv.appendChild(societeCell);
+                itemDiv.appendChild(refFournisseurCell);
+                itemDiv.appendChild(prixCell);
+                itemDiv.appendChild(fournisseurCell);
+                itemDiv.appendChild(dateCell);
+                
+                // Add action buttons
+                const actionButtonsContainer = document.createElement('div');
+                actionButtonsContainer.className = 'action-buttons';
+                
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'return-button';
+                deleteButton.textContent = 'Delete';
+                
+                // Add click event to delete item
+                deleteButton.addEventListener('click', () => {
+                    deleteRefertoItem(item.id);
+                });
+                
+                actionButtonsContainer.appendChild(deleteButton);
+                itemDiv.appendChild(actionButtonsContainer);
+                
+                refertoList.appendChild(itemDiv);
+            });
+        }
+        
+        // Function to delete referto item
+        function deleteRefertoItem(itemId) {
+            const transaction = db.transaction(['referto'], 'readwrite');
+            const objectStore = transaction.objectStore('referto');
+            const request = objectStore.delete(itemId);
+            
+            request.onsuccess = () => {
+                // Remove from local array
+                refertoData = refertoData.filter(item => item.id !== itemId);
+                renderRefertoList();
+                showNotification('Item deleted successfully');
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error deleting item: ' + event.target.error, true);
+            };
+        }
+        
+        // Function to show referto info for a store code
+        function showRefertoInfo(storeCode) {
+            const infoModal = document.getElementById('info-modal');
+            const infoModalContent = document.getElementById('info-modal-content');
+            const searchTermDisplay = document.getElementById('search-term-display');
+            
+            // Show loading message
+            infoModalContent.innerHTML = '<div class="info-modal-empty">Loading data...</div>';
+            
+            // Display the search term
+            searchTermDisplay.textContent = storeCode;
+            
+            // Show modal
+            infoModal.style.display = 'block';
+            
+            // Find matching referto items with exact match
+            const matchingItems = refertoData.filter(item => 
+                item.codeStore.toLowerCase() === storeCode.toLowerCase()
+            );
+            
+            // Update modal content
+            setTimeout(() => {
+                if (matchingItems.length === 0) {
+                    infoModalContent.innerHTML = '<div class="info-modal-empty">No matching products found in Referto for store code: ' + storeCode + '</div>';
+                } else {
+                    const table = document.createElement('table');
+                    table.className = 'info-modal-table';
+                    
+                    // Create table header
+                    const thead = document.createElement('thead');
+                    const headerRow = document.createElement('tr');
+                    
+                    const headers = ['Code Store', 'Societe', 'Ref Fournisseur', 'Prix', 'Fournisseur', 'Date'];
+                    headers.forEach(headerText => {
+                        const th = document.createElement('th');
+                        th.textContent = headerText;
+                        headerRow.appendChild(th);
+                    });
+                    
+                    thead.appendChild(headerRow);
+                    table.appendChild(thead);
+                    
+                    // Create table body
+                    const tbody = document.createElement('tbody');
+                    
+                    matchingItems.forEach(item => {
+                        const row = document.createElement('tr');
+                        
+                        // Add click event to row
+                        row.addEventListener('click', () => {
+                            if (selectedProductIdForInfo === null) {
+                                showNotification('No product selected for reference update', true);
+                                return;
+                            }
+                            
+                            // Find the product to update
+                            const productToUpdate = products.find(p => p.id === selectedProductIdForInfo);
+                            if (!productToUpdate) {
+                                showNotification('Selected product not found', true);
+                                return;
+                            }
+                            
+                            // Update the product's supplier reference
+                            const oldReference = productToUpdate.supplierReference;
+                            productToUpdate.supplierReference = item.refFournisseur;
+                            
+                            // Update the product in the database
+                            updateProductInDB(productToUpdate);
+                            
+                            // Show notification
+                            showNotification(`Updated supplier reference from "${oldReference}" to "${item.refFournisseur}" for product ${productToUpdate.storeCode}`);
+                            
+                            // Close the modal
+                            closeInfoModal();
+                            
+                            // Refresh all lists to show the updated product
+                            renderAllLists();
+                        });
+                        
+                        const cells = [
+                            item.codeStore,
+                            item.societe,
+                            item.refFournisseur,
+                            item.prix,
+                            item.fournisseur,
+                            item.date
+                        ];
+                        
+                        cells.forEach(cellText => {
+                            const td = document.createElement('td');
+                            td.textContent = cellText;
+                            row.appendChild(td);
+                        });
+                        
+                        tbody.appendChild(row);
+                    });
+                    
+                    table.appendChild(tbody);
+                    infoModalContent.innerHTML = '';
+                    infoModalContent.appendChild(table);
+                }
+            }, 300);
+        }
+        
+        // Referto data array
+        let refertoData = [];
+        
+        // Referto bulk import functionality
+        const refertoImportTab = document.getElementById('referto');
+        const refertoImportData = document.getElementById('referto-import-data');
+        const refertoPreviewButton = document.getElementById('referto-preview-button');
+        const refertoImportButton = document.getElementById('referto-import-button');
+        const refertoPreviewContainer = document.getElementById('referto-preview-container');
+        const refertoPreviewTbody = document.getElementById('referto-preview-tbody');
+        const refertoDuplicateInfo = document.getElementById('referto-duplicate-info');
+        
+        let refertoPreviewData = [];
+        
+        // Add event listener for the Referto tab
+        document.querySelector('[data-tab="referto"]').addEventListener('click', function() {
+            // Reset referto import tab when opened
+            refertoImportData.value = '';
+            refertoPreviewContainer.style.display = 'none';
+            refertoImportButton.disabled = true;
+            refertoPreviewData = [];
+            
+            // Add sample data if referto is empty
+            if (refertoData.length === 0) {
+                // Add sample data
+                const sampleData = {
+                    codeStore: 'TDR7',
+                    societe: 'FARE',
+                    refFournisseur: '9561',
+                    prix: '50.79',
+                    fournisseur: 'GOODPART',
+                    date: '_240625'
+                };
+                
+                addRefertoToDB(sampleData);
+                refertoData.push(sampleData);
+                renderRefertoList();
+            }
+        });
+        
+        refertoPreviewButton.addEventListener('click', function() {
+            const data = refertoImportData.value.trim();
+            if (!data) {
+                showNotification('Please paste data first', true);
+                return;
+            }
+            
+            // Parse the pasted data (assuming tab or comma separated)
+            const lines = data.split('\n');
+            const parsedData = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Split by tab or comma
+                const parts = line.split(/\t|,/);
+                if (parts.length < 6) continue;
+                
+                const codeStore = parts[0].trim();
+                const societe = parts[1].trim();
+                const refFournisseur = parts[2].trim();
+                const prix = parts[3].trim();
+                const fournisseur = parts[4].trim();
+                const date = parts[5].trim();
+                
+                parsedData.push({
+                    codeStore,
+                    societe,
+                    refFournisseur,
+                    prix,
+                    fournisseur,
+                    date,
+                    isDuplicate: false,
+                    duplicateIn: ''
+                });
+            }
+            
+            if (parsedData.length === 0) {
+                showNotification('No valid data found', true);
+                return;
+            }
+            
+            // Check for duplicates
+            let duplicateCount = 0;
+            parsedData.forEach(item => {
+                // Check in existing referto data
+                const refertoDuplicate = refertoData.some(r => 
+                    r.codeStore === item.codeStore && 
+                    r.refFournisseur === item.refFournisseur
+                );
+                
+                if (refertoDuplicate) {
+                    item.isDuplicate = true;
+                    item.duplicateIn = 'Referto';
+                    duplicateCount++;
+                }
+            });
+            
+            // Show duplicate info
+            if (duplicateCount > 0) {
+                refertoDuplicateInfo.innerHTML = `
+                    <div class="notification error" style="display: block; position: relative; bottom: auto; right: auto;">
+                        Found ${duplicateCount} duplicate(s) in Referto. 
+                        Please remove duplicates before importing.
+                    </div>
+                `;
+            } else {
+                refertoDuplicateInfo.innerHTML = `
+                    <div class="notification" style="display: block; position: relative; bottom: auto; right: auto;">
+                        No duplicates found. Ready to import.
+                    </div>
+                `;
+            }
+            
+            // Store preview data
+            refertoPreviewData = parsedData;
+            
+            // Render preview table
+            renderRefertoPreviewTable();
+            
+            // Show preview container
+            refertoPreviewContainer.style.display = 'block';
+            
+            // Enable import button if there are items to import
+            refertoImportButton.disabled = refertoPreviewData.length === 0;
+        });
+        
+        function renderRefertoPreviewTable() {
+            refertoPreviewTbody.innerHTML = '';
+            
+            refertoPreviewData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                if (item.isDuplicate) {
+                    row.classList.add('referto-duplicate-row');
+                }
+                
+                // Code Store
+                const codeStoreCell = document.createElement('td');
+                codeStoreCell.textContent = item.codeStore;
+                row.appendChild(codeStoreCell);
+                
+                // Societe
+                const societeCell = document.createElement('td');
+                societeCell.textContent = item.societe;
+                row.appendChild(societeCell);
+                
+                // Ref Fournisseur
+                const refFournisseurCell = document.createElement('td');
+                refFournisseurCell.textContent = item.refFournisseur;
+                row.appendChild(refFournisseurCell);
+                
+                // Prix
+                const prixCell = document.createElement('td');
+                prixCell.textContent = item.prix;
+                row.appendChild(prixCell);
+                
+                // Fournisseur
+                const fournisseurCell = document.createElement('td');
+                fournisseurCell.textContent = item.fournisseur;
+                row.appendChild(fournisseurCell);
+                
+                // Date
+                const dateCell = document.createElement('td');
+                dateCell.textContent = item.date;
+                row.appendChild(dateCell);
+                
+                // Status
+                const statusCell = document.createElement('td');
+                if (item.isDuplicate) {
+                    statusCell.innerHTML = `<span class="referto-duplicate-indicator">Duplicate in ${item.duplicateIn}</span>`;
+                } else {
+                    statusCell.textContent = 'New';
+                }
+                row.appendChild(statusCell);
+                
+                // Action
+                const actionCell = document.createElement('td');
+                const removeButton = document.createElement('button');
+                removeButton.className = 'referto-remove-button';
+                removeButton.textContent = 'Remove';
+                removeButton.addEventListener('click', function() {
+                    refertoPreviewData.splice(index, 1);
+                    renderRefertoPreviewTable();
+                    
+                    // Update duplicate info
+                    const remainingDuplicates = refertoPreviewData.filter(item => item.isDuplicate).length;
+                    if (remainingDuplicates > 0) {
+                        refertoDuplicateInfo.innerHTML = `
+                            <div class="notification error" style="display: block; position: relative; bottom: auto; right: auto;">
+                                Found ${remainingDuplicates} duplicate(s) in Referto. 
+                                Please remove duplicates before importing.
+                            </div>
+                        `;
+                    } else {
+                        refertoDuplicateInfo.innerHTML = `
+                            <div class="notification" style="display: block; position: relative; bottom: auto; right: auto;">
+                                No duplicates found. Ready to import.
+                            </div>
+                        `;
+                    }
+                    
+                    // Disable import button if no items left
+                    refertoImportButton.disabled = refertoPreviewData.length === 0;
+                });
+                actionCell.appendChild(removeButton);
+                row.appendChild(actionCell);
+                
+                refertoPreviewTbody.appendChild(row);
+            });
+        }
+        
+        refertoImportButton.addEventListener('click', function() {
+            // Filter out duplicates
+            const itemsToImport = refertoPreviewData.filter(item => !item.isDuplicate);
+            
+            if (itemsToImport.length === 0) {
+                showNotification('No items to import', true);
+                return;
+            }
+            
+            // Add each item to the database
+            itemsToImport.forEach(item => {
+                const newRefertoItem = {
+                    codeStore: item.codeStore,
+                    societe: item.societe,
+                    refFournisseur: item.refFournisseur,
+                    prix: item.prix,
+                    fournisseur: item.fournisseur,
+                    date: item.date
+                };
+                
+                // Add to IndexedDB
+                addRefertoToDB(newRefertoItem);
+                
+                // Add to local array (ID will be set after DB operation)
+                refertoData.push(newRefertoItem);
+            });
+            
+            // Show success message
+            showNotification(`Successfully imported ${itemsToImport.length} item(s) to Referto`);
+            
+            // Reset referto import tab
+            refertoImportData.value = '';
+            refertoPreviewContainer.style.display = 'none';
+            refertoImportButton.disabled = true;
+            refertoPreviewData = [];
+            
+            // Re-render referto list
+            renderRefertoList();
+        });
+        
+        // Load products from IndexedDB
+        function loadProductsFromDB() {
+            const transaction = db.transaction(['products'], 'readonly');
+            const objectStore = transaction.objectStore('products');
+            const request = objectStore.getAll();
+            
+            request.onsuccess = (event) => {
+                products = event.target.result || [];
+                renderAllLists();
+                setupCompanyFilters();
+                // Update filter tags and tag selection
+                updateFilterTags();
+                updateTagSelection();
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error loading products: ' + event.target.error, true);
+            };
+        }
+        
+        // Load companies from IndexedDB
+        function loadCompaniesFromDB() {
+            const transaction = db.transaction(['companies'], 'readonly');
+            const objectStore = transaction.objectStore('companies');
+            const request = objectStore.getAll();
+            
+            request.onsuccess = (event) => {
+                companies = event.target.result || [];
+                renderCompaniesList();
+                setupCompanyFilters();
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error loading companies: ' + event.target.error, true);
+            };
+        }
+        
+        // Get companies that have products in a specific status
+        function getCompaniesWithProductsByStatus(status) {
+            // Filter products by status and get unique company IDs
+            const companyIds = new Set();
+            products.forEach(product => {
+                if (product.status === status && product.sentToCompanyId) {
+                    companyIds.add(product.sentToCompanyId);
+                }
+            });
+            
+            // Convert to array of company objects
+            return Array.from(companyIds).map(companyId => {
+                return companies.find(company => company.id === companyId);
+            }).filter(company => company !== undefined); // Filter out undefined values
+        }
+        
+        // Setup company filters for Encore, Mouvement, and History tabs
+        function setupCompanyFilters() {
+            // Setup company filters for each tab
+            const tabs = [
+                { id: 'encore', status: 'requested' },
+                { id: 'mouvement', status: 'processing' },
+                { id: 'history', status: 'completed' }
+            ];
+            
+            tabs.forEach(tab => {
+                const companyFilterContainer = document.getElementById(`company-filter-${tab.id}`);
+                if (!companyFilterContainer) return;
+                
+                // Clear existing options except "All Companies"
+                const allOption = companyFilterContainer.querySelector('[data-company="all"]');
+                companyFilterContainer.innerHTML = '';
+                companyFilterContainer.appendChild(allOption);
+                
+                // Get companies that have products in this tab's status
+                const companiesWithProducts = getCompaniesWithProductsByStatus(tab.status);
+                
+                // Add company options
+                companiesWithProducts.forEach(company => {
+                    const option = document.createElement('div');
+                    option.className = 'company-filter-option';
+                    option.setAttribute('data-company', company.id);
+                    option.textContent = company.name;
+                    
+                    option.addEventListener('click', () => {
+                        // Toggle active state
+                        const isActive = option.classList.contains('active');
+                        
+                        if (option.getAttribute('data-company') === 'all') {
+                            // If "All Companies" is clicked, deactivate all other filters
+                            companyFilterContainer.querySelectorAll('.company-filter-option').forEach(opt => {
+                                opt.classList.remove('active');
+                            });
+                            option.classList.add('active');
+                            activeFilters[tab.id].company = ['all'];
+                        } else {
+                            // Remove "All Companies" from active filters if it's there
+                            const allOpt = companyFilterContainer.querySelector('[data-company="all"]');
+                            allOpt.classList.remove('active');
+                            
+                            // Toggle the clicked company
+                            if (isActive) {
+                                option.classList.remove('active');
+                                // Remove from active filters
+                                const index = activeFilters[tab.id].company.indexOf(company.id);
+                                if (index !== -1) {
+                                    activeFilters[tab.id].company.splice(index, 1);
+                                }
+                                
+                                // If no companies are selected, activate "All Companies"
+                                if (activeFilters[tab.id].company.length === 0) {
+                                    allOpt.classList.add('active');
+                                    activeFilters[tab.id].company = ['all'];
+                                }
+                            } else {
+                                option.classList.add('active');
+                                // Add to active filters
+                                if (!activeFilters[tab.id].company || activeFilters[tab.id].company.includes('all')) {
+                                    activeFilters[tab.id].company = [];
+                                }
+                                activeFilters[tab.id].company.push(company.id);
+                            }
+                        }
+                        
+                        // Re-render the list with the new filter
+                        renderList(tab.id);
+                    });
+                    
+                    companyFilterContainer.appendChild(option);
+                });
+            });
+        }
+        
+        // Load selected company from localStorage
+        function loadSelectedCompany() {
+            const selectedCompanyId = localStorage.getItem('selectedCompanyId');
+            if (selectedCompanyId) {
+                const transaction = db.transaction(['companies'], 'readonly');
+                const objectStore = transaction.objectStore('companies');
+                const request = objectStore.get(parseInt(selectedCompanyId));
+                
+                request.onsuccess = (event) => {
+                    const company = event.target.result;
+                    if (company) {
+                        document.getElementById('current-company-name').textContent = company.name;
+                    } else {
+                        document.getElementById('current-company-name').textContent = 'None';
+                        localStorage.removeItem('selectedCompanyId');
+                    }
+                };
+                
+                request.onerror = (event) => {
+                    console.error('Error loading selected company:', event.target.error);
+                    document.getElementById('current-company-name').textContent = 'None';
+                };
+            } else {
+                document.getElementById('current-company-name').textContent = 'None';
+            }
+        }
+        
+        // Add product to IndexedDB
+        function addProductToDB(product) {
+            const transaction = db.transaction(['products'], 'readwrite');
+            const objectStore = transaction.objectStore('products');
+            const request = objectStore.add(product);
+            
+            request.onsuccess = (event) => {
+                product.id = event.target.result; // Get the auto-generated ID
+                showNotification('Product added successfully');
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error adding product: ' + event.target.error, true);
+            };
+        }
+        
+        // Update product in IndexedDB
+        function updateProductInDB(product) {
+            const transaction = db.transaction(['products'], 'readwrite');
+            const objectStore = transaction.objectStore('products');
+            const request = objectStore.put(product);
+            
+            request.onsuccess = () => {
+                showNotification('Product updated successfully');
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error updating product: ' + event.target.error, true);
+            };
+        }
+        
+        // Delete product from IndexedDB
+        function deleteProductFromDB(productId) {
+            const transaction = db.transaction(['products'], 'readwrite');
+            const objectStore = transaction.objectStore('products');
+            const request = objectStore.delete(productId);
+            
+            request.onsuccess = () => {
+                showNotification('Product deleted successfully');
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error deleting product: ' + event.target.error, true);
+            };
+        }
+        
+        // Add company to IndexedDB
+        function addCompanyToDB(company) {
+            const transaction = db.transaction(['companies'], 'readwrite');
+            const objectStore = transaction.objectStore('companies');
+            const request = objectStore.add(company);
+            
+            request.onsuccess = (event) => {
+                company.id = event.target.result; // Get the auto-generated ID
+                showNotification('Company added successfully');
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error adding company: ' + event.target.error, true);
+            };
+        }
+        
+        // Add company product relationship to IndexedDB
+        function addCompanyProductToDB(companyProduct) {
+            const transaction = db.transaction(['companyProducts'], 'readwrite');
+            const objectStore = transaction.objectStore('companyProducts');
+            const request = objectStore.add(companyProduct);
+            
+            request.onsuccess = (event) => {
+                console.log('Company-product relationship added successfully');
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error adding company-product relationship: ' + event.target.error, true);
+            };
+        }
+        
+        // Get company name by ID
+        function getCompanyNameById(companyId) {
+            const company = companies.find(c => c.id === companyId);
+            return company ? company.name : 'Unknown Company';
+        }
+        
+        // Show notification
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = isError ? 'notification error' : 'notification';
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // DOM Elements
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const addProductButton = document.getElementById('add-product');
+        const clearAllProductsButton = document.getElementById('clear-all-products');
+        const extractTagsButton = document.getElementById('extract-tags');
+        const addCompanyButton = document.getElementById('add-company');
+        const plannedList = document.getElementById('planned-list');
+        const requestedList = document.getElementById('requested-list');
+        const processingList = document.getElementById('processing-list');
+        const completedList = document.getElementById('completed-list');
+        const companiesList = document.getElementById('companies-list');
+        const masquerList = document.getElementById('masquer-list');
+        const returnAllMasquerButton = document.getElementById('return-all-masquer');
+        
+        // Database management elements
+        const exportDatabaseBtn = document.getElementById('export-database');
+        const importDatabaseInput = document.getElementById('database-file-input');
+        
+        // Confirmation modal elements
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmMessage = document.getElementById('confirm-message');
+        const confirmCancelButton = document.getElementById('confirm-cancel');
+        const confirmOkButton = document.getElementById('confirm-ok');
+        
+        // Filter elements
+        const filterTagsContainers = {
+            index: document.getElementById('filter-tags'),
+            encore: document.getElementById('filter-tags-encore'),
+            mouvement: document.getElementById('filter-tags-mouvement'),
+            history: document.getElementById('filter-tags-history'),
+            masquer: document.getElementById('filter-tags-masquer')
+        };
+        
+        // Active filters for each tab
+        const activeFilters = {
+            index: { tags: ['all'] },
+            encore: { tags: ['all'], company: ['all'] },
+            mouvement: { tags: ['all'], company: ['all'] },
+            history: { tags: ['all'], company: ['all'] },
+            masquer: { tags: ['all'] }
+        };
+        
+        // Edit modal elements
+        const editModal = document.getElementById('edit-modal');
+        const editForm = document.getElementById('edit-form');
+        const closeModalBtn = document.querySelector('.close');
+        const cancelEditBtn = document.querySelector('.btn-cancel');
+        
+        // Info modal elements
+        const infoModal = document.getElementById('info-modal');
+        const infoModalCloseBtn = infoModal.querySelector('.close');
+        
+        // Current product being edited
+        let currentEditingProduct = null;
+        
+        // Products array (will be loaded from IndexedDB)
+        let products = [];
+        
+        // Companies array (will be loaded from IndexedDB)
+        let companies = [];
+        
+        // Initialize the database when the page loads
+        window.addEventListener('load', initDB);
+        
+        // Function to reset selected product
+        function resetSelectedProduct() {
+            selectedProductIdForInfo = null;
+        }
+        
+        // Tab switching functionality
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                
+                // Remove active class from all buttons and contents
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding content
+                button.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                
+                // Reset selected product when switching tabs
+                resetSelectedProduct();
+            });
+        });
+        
+        // Function to extract all unique tags from products
+        function extractAllTagsFromProducts() {
+            const allTags = new Set();
+            
+            // Collect all tags from products
+            products.forEach(product => {
+                if (product.tags && product.tags.length > 0) {
+                    product.tags.forEach(tag => {
+                        allTags.add(tag);
+                    });
+                }
+            });
+            
+            // Convert Set to Array and sort alphabetically
+            return Array.from(allTags).sort();
+        }
+        
+        // Function to update the filter tags section
+        function updateFilterTags() {
+            // Get tags from products
+            const allTags = extractAllTagsFromProducts();
+            
+            // Update filter tags for each tab
+            Object.keys(filterTagsContainers).forEach(tabId => {
+                const container = filterTagsContainers[tabId];
+                if (!container) return;
+                
+                // Clear existing tags
+                container.innerHTML = '';
+                
+                // Always add "All" tag
+                const allOption = document.createElement('div');
+                allOption.className = 'filter-tag active';
+                allOption.setAttribute('data-tag', 'all');
+                allOption.textContent = 'All';
+                
+                // Add click event listener for "All"
+                allOption.addEventListener('click', () => {
+                    // If "All" is clicked, deactivate all other filters
+                    activeFilters[tabId].tags = ['all'];
+                    container.querySelectorAll('.filter-tag').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    allOption.classList.add('active');
+                    
+                    // Re-render the list with the new filter
+                    renderList(tabId);
+                });
+                
+                container.appendChild(allOption);
+                
+                // Add tags from products
+                allTags.forEach(tag => {
+                    const tagElement = document.createElement('div');
+                    tagElement.className = 'filter-tag';
+                    tagElement.setAttribute('data-tag', tag);
+                    tagElement.textContent = tag;
+                    
+                    // Add click event listener
+                    tagElement.addEventListener('click', () => {
+                        const tagValue = tagElement.getAttribute('data-tag');
+                        
+                        if (tagValue === 'all') {
+                            // This should not happen because "All" is handled above, but just in case
+                            activeFilters[tabId].tags = ['all'];
+                            container.querySelectorAll('.filter-tag').forEach(t => {
+                                t.classList.remove('active');
+                            });
+                            allOption.classList.add('active');
+                        } else {
+                            // Remove "All" from active filters if it's there
+                            const allIndex = activeFilters[tabId].tags.indexOf('all');
+                            if (allIndex !== -1) {
+                                activeFilters[tabId].tags.splice(allIndex, 1);
+                                allOption.classList.remove('active');
+                            }
+                            
+                            // Toggle the clicked tag
+                            const tagIndex = activeFilters[tabId].tags.indexOf(tagValue);
+                            if (tagIndex === -1) {
+                                activeFilters[tabId].tags.push(tagValue);
+                                tagElement.classList.add('active');
+                            } else {
+                                activeFilters[tabId].tags.splice(tagIndex, 1);
+                                tagElement.classList.remove('active');
+                            }
+                            
+                            // If no filters are active, activate "All"
+                            if (activeFilters[tabId].tags.length === 0) {
+                                activeFilters[tabId].tags = ['all'];
+                                container.querySelectorAll('.filter-tag').forEach(t => {
+                                    t.classList.remove('active');
+                                });
+                                allOption.classList.add('active');
+                            }
+                        }
+                        
+                        // Re-render the list with the new filter
+                        renderList(tabId);
+                    });
+                    
+                    container.appendChild(tagElement);
+                });
+            });
+        }
+        
+        // Function to update the tag selection in forms
+        function updateTagSelection() {
+            // Get all unique tags from products
+            const allTags = extractAllTagsFromProducts();
+            
+            // Update tag selection in add form
+            const addTagSelection = document.getElementById('tag-selection');
+            addTagSelection.innerHTML = '';
+            
+            allTags.forEach(tag => {
+                const tagOption = document.createElement('div');
+                tagOption.className = 'tag-option';
+                tagOption.setAttribute('data-tag', tag);
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `tag-${tag.replace(/\s+/g, '-')}`;
+                checkbox.value = tag;
+                
+                const label = document.createElement('label');
+                label.setAttribute('for', checkbox.id);
+                label.textContent = tag;
+                
+                tagOption.appendChild(checkbox);
+                tagOption.appendChild(label);
+                
+                // Add click event
+                tagOption.addEventListener('click', () => {
+                    checkbox.checked = !checkbox.checked;
+                    tagOption.classList.toggle('selected', checkbox.checked);
+                });
+                
+                addTagSelection.appendChild(tagOption);
+            });
+            
+            // Update tag selection in edit form
+            const editTagSelection = document.getElementById('edit-tag-selection');
+            editTagSelection.innerHTML = '';
+            
+            allTags.forEach(tag => {
+                const tagOption = document.createElement('div');
+                tagOption.className = 'tag-option';
+                tagOption.setAttribute('data-tag', tag);
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `edit-tag-${tag.replace(/\s+/g, '-')}`;
+                checkbox.value = tag;
+                
+                const label = document.createElement('label');
+                label.setAttribute('for', checkbox.id);
+                label.textContent = tag;
+                
+                tagOption.appendChild(checkbox);
+                tagOption.appendChild(label);
+                
+                // Add click event
+                tagOption.addEventListener('click', () => {
+                    checkbox.checked = !checkbox.checked;
+                    tagOption.classList.toggle('selected', checkbox.checked);
+                });
+                
+                editTagSelection.appendChild(tagOption);
+            });
+            
+            // Update the global editTagOptions variable
+            window.editTagOptions = editTagSelection.querySelectorAll('.tag-option');
+        }
+        
+        // Function to check if a product matches the active filters
+        function productMatchesFilters(product, filters) {
+            // Check tag filters
+            if (filters.tags && !filters.tags.includes('all')) {
+                // Check if the product has at least one of the active filter tags
+                if (!filters.tags.some(filter => product.tags && product.tags.includes(filter))) {
+                    return false;
+                }
+            }
+            
+            // Check company filters
+            if (filters.company && !filters.company.includes('all')) {
+                // Check if the product is sent to one of the selected companies
+                if (!filters.company.includes(product.sentToCompanyId)) {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+        
+        // Function to create a product element
+        function createProductElement(product, tabId) {
+            const productDiv = document.createElement('div');
+            
+            // Add special class for index, encore, mouvement, history, and masquer tabs
+            if (tabId === 'index') {
+                productDiv.className = 'product-item index-item';
+            } else if (['encore', 'mouvement', 'history'].includes(tabId)) {
+                productDiv.className = 'product-item encore-item';
+            } else if (tabId === 'masquer') {
+                productDiv.className = 'product-item masquer-item';
+            } else {
+                productDiv.className = 'product-item';
+            }
+            
+            // Create cells for each field
+            const storeCodeCell = document.createElement('div');
+            storeCodeCell.className = 'cell';
+            storeCodeCell.textContent = product.storeCode;
+            
+            const supplierRefCell = document.createElement('div');
+            supplierRefCell.className = 'cell';
+            supplierRefCell.textContent = product.supplierReference;
+            
+            const noteCell = document.createElement('div');
+            noteCell.className = 'cell';
+            
+            const noteText = document.createElement('div');
+            noteText.textContent = product.note;
+            noteCell.appendChild(noteText);
+            
+            // Add tags if they exist
+            if (product.tags && product.tags.length > 0) {
+                const tagsContainer = document.createElement('div');
+                tagsContainer.className = 'product-tags';
+                
+                product.tags.forEach(tag => {
+                    const tagElement = document.createElement('div');
+                    tagElement.className = 'product-tag';
+                    tagElement.textContent = tag;
+                    tagsContainer.appendChild(tagElement);
+                });
+                
+                noteCell.appendChild(tagsContainer);
+            }
+            
+            productDiv.appendChild(storeCodeCell);
+            productDiv.appendChild(supplierRefCell);
+            productDiv.appendChild(noteCell);
+            
+            // Add info button for index tab
+            if (tabId === 'index') {
+                const infoButton = document.createElement('button');
+                infoButton.className = 'info-button';
+                
+                // Add selected indicator if this product is selected
+                if (selectedProductIdForInfo === product.id) {
+                    infoButton.classList.add('selected');
+                    infoButton.textContent = 'Selected';
+                } else {
+                    infoButton.textContent = 'Info';
+                }
+                
+                // Add click event to show referto info and store the product ID
+                infoButton.addEventListener('click', () => {
+                    selectedProductIdForInfo = product.id;
+                    showRefertoInfo(product.storeCode);
+                    showNotification(`Selected product for reference update: ${product.storeCode}`);
+                    renderAllLists(); // Re-render to update the button appearance
+                });
+                
+                productDiv.appendChild(infoButton);
+            }
+            
+            // Add company cell for encore, mouvement, and history tabs
+            if (['encore', 'mouvement', 'history'].includes(tabId)) {
+                const companyCell = document.createElement('div');
+                companyCell.className = 'cell company-cell';
+                
+                if (product.sentToCompanyId) {
+                    const companyName = getCompanyNameById(product.sentToCompanyId);
+                    companyCell.textContent = companyName;
+                } else {
+                    companyCell.textContent = 'No company assigned';
+                    companyCell.style.fontStyle = 'italic';
+                    companyCell.style.color = '#6c757d';
+                }
+                
+                productDiv.appendChild(companyCell);
+            }
+            
+            // Add action buttons based on status
+            const actionButtonsContainer = document.createElement('div');
+            actionButtonsContainer.className = 'action-buttons';
+            
+            // Add edit button for all products
+            const editButton = document.createElement('button');
+            editButton.className = 'edit-button';
+            editButton.textContent = 'Edit';
+            
+            // Add click event to open edit modal
+            editButton.addEventListener('click', () => {
+                openEditModal(product);
+            });
+            
+            actionButtonsContainer.appendChild(editButton);
+            
+            // Add delete button for index tab
+            if (tabId === 'index') {
+                const deleteButton = document.createElement('button');
+                deleteButton.className = 'delete-button';
+                deleteButton.textContent = 'Delete';
+                
+                // Add click event to delete the product
+                deleteButton.addEventListener('click', () => {
+                    deleteProduct(product.id);
+                });
+                
+                actionButtonsContainer.appendChild(deleteButton);
+            }
+            
+            // Add masquer button for index tab
+            if (tabId === 'index') {
+                const masquerButton = document.createElement('button');
+                masquerButton.className = 'masquer-button';
+                masquerButton.textContent = 'Masquer';
+                
+                // Add click event to move product to masquer status
+                masquerButton.addEventListener('click', () => {
+                    moveProductToMasquer(product.id);
+                });
+                
+                actionButtonsContainer.appendChild(masquerButton);
+            }
+            
+            // Add move/progress button if not completed
+            if (product.status !== 'completed' && product.status !== 'masquer') {
+                const moveButton = document.createElement('button');
+                moveButton.className = 'move-button';
+                
+                // Set button text based on current status
+                switch(product.status) {
+                    case 'planned':
+                        moveButton.textContent = 'Request';
+                        break;
+                    case 'requested':
+                        moveButton.textContent = 'Process';
+                        break;
+                    case 'processing':
+                        moveButton.textContent = 'Complete';
+                        break;
+                }
+                
+                // Add click event to move product to next status
+                moveButton.addEventListener('click', () => {
+                    moveProductToNextStatus(product.id);
+                });
+                
+                actionButtonsContainer.appendChild(moveButton);
+                
+                // Add return button for requested and processing statuses
+                if (product.status === 'requested' || product.status === 'processing') {
+                    const returnButton = document.createElement('button');
+                    returnButton.className = 'return-button';
+                    returnButton.textContent = 'Return';
+                    
+                    // Add click event to return product to planned status
+                    returnButton.addEventListener('click', () => {
+                        returnProductToIndex(product.id);
+                    });
+                    
+                    actionButtonsContainer.appendChild(returnButton);
+                }
+            } else if (product.status === 'masquer') {
+                // For masquer items, show return button
+                const returnButton = document.createElement('button');
+                returnButton.className = 'return-button';
+                returnButton.textContent = 'Return';
+                
+                // Add click event to return product to planned status
+                returnButton.addEventListener('click', () => {
+                    returnProductFromMasquer(product.id);
+                });
+                
+                actionButtonsContainer.appendChild(returnButton);
+            } else if (product.status === 'completed') {
+                // For completed items, show status
+                const statusCell = document.createElement('div');
+                statusCell.className = 'cell';
+                statusCell.textContent = 'Completed';
+                statusCell.style.fontWeight = 'bold';
+                statusCell.style.color = '#28a745';
+                actionButtonsContainer.appendChild(statusCell);
+            }
+            
+            productDiv.appendChild(actionButtonsContainer);
+            
+            return productDiv;
+        }
+        
+        // Function to create a company element
+        function createCompanyElement(company) {
+            const companyDiv = document.createElement('div');
+            companyDiv.className = 'company-item';
+            
+            // Check if this is the selected company
+            const selectedCompanyId = localStorage.getItem('selectedCompanyId');
+            if (selectedCompanyId && parseInt(selectedCompanyId) === company.id) {
+                companyDiv.classList.add('selected-company');
+            }
+            
+            // Create cells for each field
+            const nameCell = document.createElement('div');
+            nameCell.className = 'cell';
+            nameCell.textContent = company.name;
+            
+            // Add selected badge if this is the selected company
+            if (selectedCompanyId && parseInt(selectedCompanyId) === company.id) {
+                const selectedBadge = document.createElement('span');
+                selectedBadge.className = 'selected-badge';
+                selectedBadge.textContent = 'Selected';
+                nameCell.appendChild(selectedBadge);
+            }
+            
+            const contactCell = document.createElement('div');
+            contactCell.className = 'cell';
+            contactCell.textContent = company.contact || 'N/A';
+            
+            const phoneCell = document.createElement('div');
+            phoneCell.className = 'cell';
+            phoneCell.textContent = company.phone || 'N/A';
+            
+            companyDiv.appendChild(nameCell);
+            companyDiv.appendChild(contactCell);
+            companyDiv.appendChild(phoneCell);
+            
+            // Add select button
+            const actionButtonsContainer = document.createElement('div');
+            actionButtonsContainer.className = 'action-buttons';
+            
+            const selectButton = document.createElement('button');
+            selectButton.className = 'select-button';
+            selectButton.textContent = 'Select';
+            
+            // Add click event to select this company
+            selectButton.addEventListener('click', () => {
+                selectCompany(company.id);
+            });
+            
+            actionButtonsContainer.appendChild(selectButton);
+            companyDiv.appendChild(actionButtonsContainer);
+            
+            return companyDiv;
+        }
+        
+        // Function to render companies list
+        function renderCompaniesList() {
+            // Clear the list
+            companiesList.innerHTML = '';
+            
+            // Add companies to the list
+            companies.forEach(company => {
+                const companyElement = createCompanyElement(company);
+                companiesList.appendChild(companyElement);
+            });
+        }
+        
+        // Function to select a company
+        function selectCompany(companyId) {
+            // Save the selected company ID to localStorage
+            localStorage.setItem('selectedCompanyId', companyId);
+            
+            // Update the current company display
+            const transaction = db.transaction(['companies'], 'readonly');
+            const objectStore = transaction.objectStore('companies');
+            const request = objectStore.get(companyId);
+            
+            request.onsuccess = (event) => {
+                const company = event.target.result;
+                if (company) {
+                    document.getElementById('current-company-name').textContent = company.name;
+                    showNotification(`Selected company: ${company.name}`);
+                }
+                
+                // Re-render the companies list to update the selected indicator
+                renderCompaniesList();
+            };
+            
+            request.onerror = (event) => {
+                showNotification('Error selecting company: ' + event.target.error, true);
+            };
+        }
+        
+        // Function to open edit modal with product data
+        function openEditModal(product) {
+            currentEditingProduct = product;
+            
+            // Populate form fields with product data
+            document.getElementById('edit-store-code').value = product.storeCode;
+            document.getElementById('edit-supplier-ref').value = product.supplierReference;
+            document.getElementById('edit-note').value = product.note || '';
+            
+            // Clear all tag selections
+            document.querySelectorAll('#edit-tag-selection .tag-option').forEach(option => {
+                const checkbox = option.querySelector('input');
+                checkbox.checked = false;
+                option.classList.remove('selected');
+            });
+            
+            // Set selected tags
+            if (product.tags && product.tags.length > 0) {
+                product.tags.forEach(tag => {
+                    const tagOption = document.querySelector(`#edit-tag-selection .tag-option[data-tag="${tag}"]`);
+                    if (tagOption) {
+                        const checkbox = tagOption.querySelector('input');
+                        checkbox.checked = true;
+                        tagOption.classList.add('selected');
+                    }
+                });
+            }
+            
+            // Show modal
+            editModal.style.display = 'block';
+        }
+        
+        // Function to close edit modal
+        function closeEditModal() {
+            editModal.style.display = 'none';
+            currentEditingProduct = null;
+        }
+        
+        // Function to close info modal
+        function closeInfoModal() {
+            infoModal.style.display = 'none';
+        }
+        
+        // Function to show confirmation modal
+        function showConfirmationModal(message, onConfirm) {
+            confirmMessage.textContent = message;
+            confirmModal.style.display = 'block';
+            
+            // Remove existing event listeners
+            const newConfirmOkButton = confirmOkButton.cloneNode(true);
+            confirmOkButton.parentNode.replaceChild(newConfirmOkButton, confirmOkButton);
+            
+            // Add event listener to confirm button
+            newConfirmOkButton.addEventListener('click', () => {
+                confirmModal.style.display = 'none';
+                onConfirm();
+            });
+        }
+        
+        // Function to close confirmation modal
+        function closeConfirmationModal() {
+            confirmModal.style.display = 'none';
+        }
+        
+        // Function to clear all planned products
+        function clearAllPlannedProducts() {
+            // Get all planned products
+            const plannedProducts = products.filter(product => product.status === 'planned');
+            
+            if (plannedProducts.length === 0) {
+                showNotification('No products to clear in the Index tab');
+                return;
+            }
+            
+            // Delete each planned product from the database
+            const transaction = db.transaction(['products'], 'readwrite');
+            const objectStore = transaction.objectStore('products');
+            
+            let deletedCount = 0;
+            let completedCount = 0;
+            
+            plannedProducts.forEach(product => {
+                const request = objectStore.delete(product.id);
+                
+                request.onsuccess = () => {
+                    deletedCount++;
+                    completedCount++;
+                    
+                    if (completedCount === plannedProducts.length) {
+                        // Update local array
+                        products = products.filter(p => p.status !== 'planned');
+                        
+                        // Re-render lists
+                        renderAllLists();
+                        updateFilterTags();
+                        updateTagSelection();
+                        
+                        showNotification(`Successfully cleared ${deletedCount} products from the Index tab`);
+                    }
+                };
+                
+                request.onerror = (event) => {
+                    console.error('Error deleting product:', event.target.error);
+                    completedCount++;
+                    
+                    if (completedCount === plannedProducts.length) {
+                        // Update local array
+                        products = products.filter(p => p.status !== 'planned');
+                        
+                        // Re-render lists
+                        renderAllLists();
+                        updateFilterTags();
+                        updateTagSelection();
+                        
+                        showNotification(`Cleared ${deletedCount} of ${plannedProducts.length} products from the Index tab. Some errors occurred.`, true);
+                    }
+                };
+            });
+        }
+        
+        // Function to delete a product
+        function deleteProduct(productId) {
+            // Find the product in the array
+            const productIndex = products.findIndex(p => p.id === productId);
+            if (productIndex === -1) {
+                showNotification('Product not found', true);
+                return;
+            }
+            
+            const product = products[productIndex];
+            
+            // Show confirmation modal
+            showConfirmationModal(
+                `Are you sure you want to delete the product "${product.storeCode} - ${product.supplierReference}"? This action cannot be undone.`,
+                () => {
+                    // Delete from IndexedDB
+                    deleteProductFromDB(productId);
+                    
+                    // Remove from local array
+                    products.splice(productIndex, 1);
+                    
+                    // Re-render all lists
+                    renderAllLists();
+                    updateFilterTags();
+                    updateTagSelection();
+                }
+            );
+        }
+        
+        // Function to move product to next status
+        function moveProductToNextStatus(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product) {
+                const oldStatus = product.status;
+                
+                switch(product.status) {
+                    case 'planned':
+                        product.status = 'requested';
+                        break;
+                    case 'requested':
+                        product.status = 'processing';
+                        break;
+                    case 'processing':
+                        product.status = 'completed';
+                        break;
+                }
+                
+                // If moving from planned to requested, record that it was sent to the selected company
+                if (oldStatus === 'planned' && product.status === 'requested') {
+                    const selectedCompanyId = localStorage.getItem('selectedCompanyId');
+                    
+                    if (selectedCompanyId) {
+                        // Set the sentToCompanyId in the product
+                        product.sentToCompanyId = parseInt(selectedCompanyId);
+                        
+                        // Create a company-product relationship
+                        const companyProduct = {
+                            companyId: parseInt(selectedCompanyId),
+                            productId: productId
+                        };
+                        
+                        // Add the relationship to the database
+                        addCompanyProductToDB(companyProduct);
+                        
+                        // Show notification
+                        const company = companies.find(c => c.id === parseInt(selectedCompanyId));
+                        if (company) {
+                            showNotification(`Product requested and sent to ${company.name}`);
+                        }
+                    } else {
+                        showNotification('No company selected. Product moved to requested status.');
+                    }
+                }
+                
+                // Update the product in IndexedDB
+                updateProductInDB(product);
+                
+                // Re-render all lists
+                renderAllLists();
+                
+                // Update company filters
+                setupCompanyFilters();
+            }
+        }
+        
+        // Function to return product to planned status
+        function returnProductToIndex(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product && (product.status === 'requested' || product.status === 'processing')) {
+                product.status = 'planned';
+                
+                // Update the product in IndexedDB
+                updateProductInDB(product);
+                
+                // Show notification
+                showNotification('Product returned to planned status');
+                
+                // Re-render all lists
+                renderAllLists();
+                
+                // Update company filters
+                setupCompanyFilters();
+            }
+        }
+        
+        // Function to move product to masquer status
+        function moveProductToMasquer(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product && product.status === 'planned') {
+                product.status = 'masquer';
+                
+                // Update the product in IndexedDB
+                updateProductInDB(product);
+                
+                // Show notification
+                showNotification('Product moved to Masquer');
+                
+                // Re-render all lists
+                renderAllLists();
+            }
+        }
+        
+        // Function to return product from masquer to planned status
+        function returnProductFromMasquer(productId) {
+            const product = products.find(p => p.id === productId);
+            if (product && product.status === 'masquer') {
+                product.status = 'planned';
+                
+                // Update the product in IndexedDB
+                updateProductInDB(product);
+                
+                // Show notification
+                showNotification('Product returned to Index');
+                
+                // Re-render all lists
+                renderAllLists();
+            }
+        }
+        
+        // Function to return all products from masquer to planned status
+        function returnAllFromMasquer() {
+            // Get all masquer products
+            const masquerProducts = products.filter(product => product.status === 'masquer');
+            
+            if (masquerProducts.length === 0) {
+                showNotification('No products in Masquer tab');
+                return;
+            }
+            
+            // Update each product status
+            masquerProducts.forEach(product => {
+                product.status = 'planned';
+                
+                // Update the product in IndexedDB
+                updateProductInDB(product);
+            });
+            
+            // Show notification
+            showNotification(`Returned ${masquerProducts.length} products to Index`);
+            
+            // Re-render all lists
+            renderAllLists();
+        }
+        
+        // Function to render a specific list based on active filters
+        function renderList(tabId) {
+            let listElement, status;
+            
+            switch(tabId) {
+                case 'index':
+                    listElement = plannedList;
+                    status = 'planned';
+                    break;
+                case 'encore':
+                    listElement = requestedList;
+                    status = 'requested';
+                    break;
+                case 'mouvement':
+                    listElement = processingList;
+                    status = 'processing';
+                    break;
+                case 'history':
+                    listElement = completedList;
+                    status = 'completed';
+                    break;
+                case 'masquer':
+                    listElement = masquerList;
+                    status = 'masquer';
+                    break;
+                default:
+                    return; // Skip for companies tab
+            }
+            
+            // Clear the list
+            listElement.innerHTML = '';
+            
+            // Filter and add products to the list
+            products
+                .filter(product => product.status === status)
+                .filter(product => productMatchesFilters(product, activeFilters[tabId]))
+                .forEach(product => {
+                    const productElement = createProductElement(product, tabId);
+                    listElement.appendChild(productElement);
+                });
+        }
+        
+        // Function to render all product lists
+        function renderAllLists() {
+            renderList('index');
+            renderList('encore');
+            renderList('mouvement');
+            renderList('history');
+            renderList('masquer');
+        }
+        
+        // Function to add a new product
+        function addNewProduct() {
+            const storeCode = document.getElementById('store-code').value;
+            const supplierReference = document.getElementById('supplier-ref').value;
+            const note = document.getElementById('note').value;
+            
+            // Get selected tags
+            const selectedTags = [];
+            document.querySelectorAll('#tag-selection .tag-option.selected').forEach(option => {
+                const checkbox = option.querySelector('input');
+                if (checkbox.checked) {
+                    selectedTags.push(checkbox.value);
+                }
+            });
+            
+            if (storeCode && supplierReference) {
+                const newProduct = {
+                    storeCode,
+                    supplierReference,
+                    note,
+                    tags: selectedTags,
+                    status: 'planned',
+                    sentToCompanyId: null
+                };
+                
+                // Add to IndexedDB
+                addProductToDB(newProduct);
+                
+                // Add to local array (ID will be set after DB operation)
+                products.push(newProduct);
+                
+                // Clear form
+                document.getElementById('store-code').value = '';
+                document.getElementById('supplier-ref').value = '';
+                document.getElementById('note').value = '';
+                
+                // Clear tag selections
+                document.querySelectorAll('#tag-selection .tag-option').forEach(option => {
+                    const checkbox = option.querySelector('input');
+                    checkbox.checked = false;
+                    option.classList.remove('selected');
+                });
+                
+                // Re-render lists and update tags
+                renderAllLists();
+                updateFilterTags();
+                updateTagSelection();
+            } else {
+                showNotification('Please fill in at least Store Code and Supplier Reference', true);
+            }
+        }
+        
+        // Function to add a new company
+        function addNewCompany() {
+            const name = document.getElementById('company-name').value;
+            const contact = document.getElementById('company-contact').value;
+            const phone = document.getElementById('company-phone').value;
+            
+            if (name) {
+                const newCompany = {
+                    name,
+                    contact,
+                    phone
+                };
+                
+                // Add to IndexedDB
+                addCompanyToDB(newCompany);
+                
+                // Add to local array (ID will be set after DB operation)
+                companies.push(newCompany);
+                
+                // Clear form
+                document.getElementById('company-name').value = '';
+                document.getElementById('company-contact').value = '';
+                document.getElementById('company-phone').value = '';
+                
+                // Re-render companies list and setup company filters
+                renderCompaniesList();
+                setupCompanyFilters();
+            } else {
+                showNotification('Please fill in Company Name', true);
+            }
+        }
+        
+        // Function to update a product
+        function updateProduct() {
+            if (!currentEditingProduct) return;
+            
+            const storeCode = document.getElementById('edit-store-code').value;
+            const supplierReference = document.getElementById('edit-supplier-ref').value;
+            const note = document.getElementById('edit-note').value;
+            
+            // Get selected tags
+            const selectedTags = [];
+            document.querySelectorAll('#edit-tag-selection .tag-option.selected').forEach(option => {
+                const checkbox = option.querySelector('input');
+                if (checkbox.checked) {
+                    selectedTags.push(checkbox.value);
+                }
+            });
+            
+            if (storeCode && supplierReference) {
+                // Update product data
+                currentEditingProduct.storeCode = storeCode;
+                currentEditingProduct.supplierReference = supplierReference;
+                currentEditingProduct.note = note;
+                currentEditingProduct.tags = selectedTags;
+                
+                // Update the product in IndexedDB
+                updateProductInDB(currentEditingProduct);
+                
+                // Close modal
+                closeEditModal();
+                
+                // Re-render lists and update tags
+                renderAllLists();
+                updateFilterTags();
+                updateTagSelection();
+            } else {
+                showNotification('Please fill in at least Store Code and Supplier Reference', true);
+            }
+        }
+        
+        // Function to extract tags from product codes
+        function extractTagsFromCodes() {
+            // Get all planned products
+            const plannedProducts = products.filter(product => product.status === 'planned');
+            
+            if (plannedProducts.length === 0) {
+                showNotification('No products in the Index tab to process', true);
+                return;
+            }
+            
+            let updatedCount = 0;
+            let addedTagsCount = 0;
+            
+            // Process each product
+            plannedProducts.forEach(product => {
+                // Extract letters from store code (remove trailing numbers)
+                const lettersOnly = product.storeCode.replace(/\d+$/, '').trim();
+                
+                // Skip if no letters found
+                if (!lettersOnly) return;
+                
+                // Initialize tags array if it doesn't exist
+                if (!product.tags) {
+                    product.tags = [];
+                }
+                
+                // Check if the tag already exists
+                if (!product.tags.includes(lettersOnly)) {
+                    // Add the new tag
+                    product.tags.push(lettersOnly);
+                    addedTagsCount++;
+                    
+                    // Update the product in IndexedDB
+                    updateProductInDB(product);
+                    
+                    updatedCount++;
+                }
+            });
+            
+            // Show notification
+            if (updatedCount > 0) {
+                showNotification(`Successfully added ${addedTagsCount} tags to ${updatedCount} products`);
+                
+                // Re-render lists and update tags
+                renderAllLists();
+                updateFilterTags();
+                updateTagSelection();
+            } else {
+                showNotification('No new tags were added. All products already have the appropriate tags.');
+            }
+        }
+        
+        // Database Export Function
+        function exportDatabase() {
+            // Create a complete database object
+            const databaseExport = {
+                version: '1.0',
+                exportDate: new Date().toISOString(),
+                data: {
+                    products: products,
+                    companies: companies,
+                    referto: refertoData,
+                    selectedCompany: localStorage.getItem('selectedCompanyId')
+                }
+            };
+            
+            // Convert to JSON
+            const dataStr = JSON.stringify(databaseExport, null, 2);
+            
+            // Create a blob and download link
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `inventory_tracker_${new Date().toISOString().slice(0, 10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Database exported successfully');
+        }
+        
+        // Database Import Function
+        function importDatabase(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    // Parse the JSON data
+                    const databaseImport = JSON.parse(e.target.result);
+                    
+                    // Validate the import data structure
+                    if (!databaseImport.data || 
+                        !databaseImport.data.products || 
+                        !databaseImport.data.companies || 
+                        !databaseImport.data.referto) {
+                        throw new Error('Invalid database file format');
+                    }
+                    
+                    // Clear existing data
+                    clearAllData();
+                    
+                    // Import the data
+                    importDataToDB(databaseImport.data);
+                    
+                    showNotification('Database imported successfully');
+                    
+                    // Reload the page to refresh all data
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                    
+                } catch (error) {
+                    showNotification('Error importing database: ' + error.message, true);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // Function to clear all data from the database
+        function clearAllData() {
+            // Clear all object stores
+            const transaction = db.transaction(['products', 'companies', 'companyProducts', 'referto'], 'readwrite');
+            
+            // Clear each store
+            transaction.objectStore('products').clear();
+            transaction.objectStore('companies').clear();
+            transaction.objectStore('companyProducts').clear();
+            transaction.objectStore('referto').clear();
+            
+            // Clear local arrays
+            products = [];
+            companies = [];
+            refertoData = [];
+            
+            // Clear selected company from localStorage
+            localStorage.removeItem('selectedCompanyId');
+        }
+        
+        // Function to import data to the database
+        function importDataToDB(data) {
+            // Import companies first (since products reference them)
+            const companiesTransaction = db.transaction(['companies'], 'readwrite');
+            const companiesStore = companiesTransaction.objectStore('companies');
+            
+            data.companies.forEach(company => {
+                // Remove the id to let IndexedDB generate a new one
+                const { id, ...companyData } = company;
+                companiesStore.add(companyData);
+            });
+            
+            // Import products
+            const productsTransaction = db.transaction(['products'], 'readwrite');
+            const productsStore = productsTransaction.objectStore('products');
+            
+            data.products.forEach(product => {
+                // Remove the id to let IndexedDB generate a new one
+                const { id, ...productData } = product;
+                productsStore.add(productData);
+            });
+            
+            // Import referto data
+            const refertoTransaction = db.transaction(['referto'], 'readwrite');
+            const refertoStore = refertoTransaction.objectStore('referto');
+            
+            data.referto.forEach(item => {
+                // Remove the id to let IndexedDB generate a new one
+                const { id, ...itemData } = item;
+                refertoStore.add(itemData);
+            });
+            
+            // Restore selected company if it exists
+            if (data.selectedCompany) {
+                localStorage.setItem('selectedCompanyId', data.selectedCompany);
+            }
+        }
+        
+        // Event listeners
+        addProductButton.addEventListener('click', addNewProduct);
+        clearAllProductsButton.addEventListener('click', () => {
+            showConfirmationModal(
+                'Are you sure you want to delete all products in the Index tab? This action cannot be undone.',
+                () => {
+                    clearAllPlannedProducts();
+                }
+            );
+        });
+        
+        // Extract tags button event listener
+        extractTagsButton.addEventListener('click', extractTagsFromCodes);
+        
+        addCompanyButton.addEventListener('click', addNewCompany);
+        
+        // Return all masquer products button event listener
+        returnAllMasquerButton.addEventListener('click', () => {
+            showConfirmationModal(
+                'Are you sure you want to return all products from Masquer to Index?',
+                () => {
+                    returnAllFromMasquer();
+                }
+            );
+        });
+        
+        // Database management event listeners
+        exportDatabaseBtn.addEventListener('click', exportDatabase);
+        importDatabaseInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                importDatabase(e.target.files[0]);
+            }
+        });
+        
+        // Confirmation modal event listeners
+        confirmCancelButton.addEventListener('click', closeConfirmationModal);
+        
+        // Close confirmation modal when clicking outside of it
+        window.addEventListener('click', (event) => {
+            if (event.target === confirmModal) {
+                closeConfirmationModal();
+            }
+        });
+        
+        // Edit modal event listeners
+        closeModalBtn.addEventListener('click', closeEditModal);
+        cancelEditBtn.addEventListener('click', closeEditModal);
+        
+        // Info modal event listeners
+        infoModalCloseBtn.addEventListener('click', closeInfoModal);
+        
+        // Close modals when clicking outside of them
+        window.addEventListener('click', (event) => {
+            if (event.target === editModal) {
+                closeEditModal();
+            }
+            if (event.target === infoModal) {
+                closeInfoModal();
+            }
+        });
+        
+        // Handle edit form submission
+        editForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            updateProduct();
+        });
+        
+        // Bulk Import functionality
+        const bulkImportTab = document.getElementById('bulk-import');
+        const bulkImportData = document.getElementById('bulk-import-data');
+        const previewButton = document.getElementById('preview-button');
+        const importButton = document.getElementById('import-button');
+        const previewContainer = document.getElementById('preview-container');
+        const previewTbody = document.getElementById('preview-tbody');
+        const duplicateInfo = document.getElementById('duplicate-info');
+        
+        let previewData = [];
+        
+        // Add event listener for the new Bulk Import tab
+        document.querySelector('[data-tab="bulk-import"]').addEventListener('click', function() {
+            // Reset bulk import tab when opened
+            bulkImportData.value = '';
+            previewContainer.style.display = 'none';
+            importButton.disabled = true;
+            previewData = [];
+        });
+        
+        previewButton.addEventListener('click', function() {
+            const data = bulkImportData.value.trim();
+            if (!data) {
+                showNotification('Please paste data first', true);
+                return;
+            }
+            
+            // Parse the pasted data (assuming tab or comma separated)
+            const lines = data.split('\n');
+            const parsedData = [];
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // Split by tab or comma
+                const parts = line.split(/\t|,/);
+                if (parts.length < 2) continue;
+                
+                const storeCode = parts[0].trim();
+                const supplierReference = parts[1].trim();
+                const note = parts.length > 2 ? parts[2].trim() : '';
+                
+                parsedData.push({
+                    storeCode,
+                    supplierReference,
+                    note,
+                    isDuplicate: false,
+                    duplicateIn: ''
+                });
+            }
+            
+            if (parsedData.length === 0) {
+                showNotification('No valid data found', true);
+                return;
+            }
+            
+            // Check for duplicates in Index and Encore
+            let duplicateCount = 0;
+            parsedData.forEach(item => {
+                // Check in Index (planned)
+                const indexDuplicate = products.some(p => 
+                    p.status === 'planned' && p.storeCode === item.storeCode
+                );
+                
+                // Check in Encore (requested)
+                const encoreDuplicate = products.some(p => 
+                    p.status === 'requested' && p.storeCode === item.storeCode
+                );
+                
+                if (indexDuplicate) {
+                    item.isDuplicate = true;
+                    item.duplicateIn = item.duplicateIn ? 
+                        `${item.duplicateIn}, Index` : 'Index';
+                    duplicateCount++;
+                }
+                
+                if (encoreDuplicate) {
+                    item.isDuplicate = true;
+                    item.duplicateIn = item.duplicateIn ? 
+                        `${item.duplicateIn}, Encore` : 'Encore';
+                    duplicateCount++;
+                }
+            });
+            
+            // Show duplicate info
+            if (duplicateCount > 0) {
+                duplicateInfo.innerHTML = `
+                    <div class="notification error" style="display: block; position: relative; bottom: auto; right: auto;">
+                        Found ${duplicateCount} duplicate(s) in Index and/or Encore. 
+                        Please remove duplicates before importing.
+                    </div>
+                `;
+            } else {
+                duplicateInfo.innerHTML = `
+                    <div class="notification" style="display: block; position: relative; bottom: auto; right: auto;">
+                        No duplicates found. Ready to import.
+                    </div>
+                `;
+            }
+            
+            // Store preview data
+            previewData = parsedData;
+            
+            // Render preview table
+            renderPreviewTable();
+            
+            // Show preview container
+            previewContainer.style.display = 'block';
+            
+            // Enable import button if there are items to import
+            importButton.disabled = previewData.length === 0;
+        });
+        
+        function renderPreviewTable() {
+            previewTbody.innerHTML = '';
+            
+            previewData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                if (item.isDuplicate) {
+                    row.classList.add('duplicate-row');
+                }
+                
+                // Store Code
+                const storeCodeCell = document.createElement('td');
+                storeCodeCell.textContent = item.storeCode;
+                row.appendChild(storeCodeCell);
+                
+                // Supplier Reference
+                const supplierRefCell = document.createElement('td');
+                supplierRefCell.textContent = item.supplierReference;
+                row.appendChild(supplierRefCell);
+                
+                // Note
+                const noteCell = document.createElement('td');
+                noteCell.textContent = item.note;
+                row.appendChild(noteCell);
+                
+                // Status
+                const statusCell = document.createElement('td');
+                if (item.isDuplicate) {
+                    statusCell.innerHTML = `<span class="duplicate-indicator">Duplicate in ${item.duplicateIn}</span>`;
+                } else {
+                    statusCell.textContent = 'New';
+                }
+                row.appendChild(statusCell);
+                
+                // Action
+                const actionCell = document.createElement('td');
+                const removeButton = document.createElement('button');
+                removeButton.className = 'remove-button';
+                removeButton.textContent = 'Remove';
+                removeButton.addEventListener('click', function() {
+                    previewData.splice(index, 1);
+                    renderPreviewTable();
+                    
+                    // Update duplicate info
+                    const remainingDuplicates = previewData.filter(item => item.isDuplicate).length;
+                    if (remainingDuplicates > 0) {
+                        duplicateInfo.innerHTML = `
+                            <div class="notification error" style="display: block; position: relative; bottom: auto; right: auto;">
+                                Found ${remainingDuplicates} duplicate(s) in Index and/or Encore. 
+                                Please remove duplicates before importing.
+                            </div>
+                        `;
+                    } else {
+                        duplicateInfo.innerHTML = `
+                            <div class="notification" style="display: block; position: relative; bottom: auto; right: auto;">
+                                No duplicates found. Ready to import.
+                            </div>
+                        `;
+                    }
+                    
+                    // Disable import button if no items left
+                    importButton.disabled = previewData.length === 0;
+                });
+                actionCell.appendChild(removeButton);
+                row.appendChild(actionCell);
+                
+                previewTbody.appendChild(row);
+            });
+        }
+        
+        importButton.addEventListener('click', function() {
+            // Filter out duplicates
+            const itemsToImport = previewData.filter(item => !item.isDuplicate);
+            
+            if (itemsToImport.length === 0) {
+                showNotification('No items to import', true);
+                return;
+            }
+            
+            // Add each item to the database
+            itemsToImport.forEach(item => {
+                const newProduct = {
+                    storeCode: item.storeCode,
+                    supplierReference: item.supplierReference,
+                    note: item.note,
+                    tags: [], // No tags in bulk import
+                    status: 'planned',
+                    sentToCompanyId: null
+                };
+                
+                // Add to IndexedDB
+                addProductToDB(newProduct);
+                
+                // Add to local array (ID will be set after DB operation)
+                products.push(newProduct);
+            });
+            
+            // Show success message
+            showNotification(`Successfully imported ${itemsToImport.length} product(s)`);
+            
+            // Reset bulk import tab
+            bulkImportData.value = '';
+            previewContainer.style.display = 'none';
+            importButton.disabled = true;
+            previewData = [];
+            
+            // Re-render lists and update tags
+            renderAllLists();
+            updateFilterTags();
+            updateTagSelection();
+        });
+    </script>
+</body>
+</html>
